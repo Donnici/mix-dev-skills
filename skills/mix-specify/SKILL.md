@@ -50,10 +50,11 @@ Settle how this feature ships, from the config's `git` and `tracker` blocks:
 - **Strategy**: confirm the configured one (`single`, `per-story`, `per-story-stacked`, `per-pr`)
   or take the user's override. If the user said "use this code for the branch", that is `single`
   with that branch.
-- **Sliced delivery**: unless `git.pr_size.ask` is `never`, ask whether to ship the feature as
+- **Sliced delivery**: skip this when `git.pr_size.ask` is `never` or the strategy is already
+  `per-pr` (configured, or said by the user). Otherwise ask whether to ship the feature as
   size-bounded PRs (`per-pr`). Recommend `per-pr` when the feature touches more than one repo or
-  the exploration points to more than two stories. Yes → `per-pr`; no → the strategy confirmed
-  above.
+  the exploration points to more than two stories, else the strategy configured for the project.
+  Yes → `per-pr`; no → the strategy confirmed above.
 - **Tickets**: when the branch or PR patterns use `[ticket]`, or a tracker is configured, ask for
   the feature ticket and any story tickets the user already has. Stories without tickets are
   marked "to create"; `/mix-tasks` creates or collects them once stories are final.

@@ -45,24 +45,32 @@ Shared prerequisites every story needs: schema, shared types, config. Nothing st
 ## PR 1 — [Goal title] *(per-pr only: PR sections replace the phases above, in merge order)*
 
 **Goal**: [what this PR delivers]
-**Stories**: [US1, US2 (part)] · **Estimate**: [N files, ~N lines] · **Depends on**: [PR n | —]
+**Stories**: [US1, US2 (part)] · **Estimate**: [N files, ~N lines] [· ok: reason]
+· **Depends on**: [PR n | —]
 **Delivery**: repo [api] · branch `[PR branch | none]` from `[base | PR n branch]`
 · PR [link, once the user opens it]
 
 - [ ] T0XX [US1] [api] [action] in [file] — mirror [exemplar]
-- [ ] T0XX Hardening PR 1: Final Phase tasks over this PR's diff; size via mix-pr size (after T0XX)
+- [ ] T0XX Hardening PR 1: Final Phase items over this PR's diff; size via mix-pr size (after T0XX)
 
 **Checkpoint**: PR 1 ready for `/mix-pr`.
 
 ## Final Phase: Hardening
 
-With a per-story strategy these run at the end of every story phase, before its PR. With
-`per-pr`, they are a checklist without task IDs that each PR's Hardening task runs.
+With a per-story strategy these run at the end of every story phase, before its PR.
 
 - [ ] T0XX Run the test pruning pass over tests added in this feature (mix-testing)
 - [ ] T0XX Remove comments that violate Constitution IV; remove debug logs and dead code
 - [ ] T0XX Run all quality gates from the constitution
 - [ ] T0XX Self-review the diff with mix-review and fix findings
+
+With `per-pr`, write them instead as plain bullets, no checkbox and no ID; each PR's Hardening
+task runs them over its own diff:
+
+- Run the test pruning pass over tests added in the PR (mix-testing)
+- Remove comments that violate Constitution IV; remove debug logs and dead code
+- Run all quality gates from the constitution
+- Self-review the diff with mix-review and fix findings
 
 ## Dependencies
 

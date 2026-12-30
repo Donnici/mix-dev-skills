@@ -51,10 +51,10 @@ when the phase is done the story works and can be demonstrated alone. Never slic
   exactly one PR and keeps its `[US#]`. A multi-repo story becomes one PR per repo, in the plan's
   **Order of Change**.
 - Order the PRs for merge; a PR depends only on earlier PRs (`Depends on`).
-- Estimate each PR in files and lines: call the Skill tool with `mix-pr` and apply the counting
-  rule of its `size` action (limits, defaults, excluded files) to the planned change, since there
-  is no diff to measure yet: the files its tasks name and the lines they will add or remove,
-  leaving out the excluded files.
+- Estimate each PR in files and lines: read the `size` rule of `mix-pr` (its limits, defaults,
+  and excluded files) through the Skill tool, running no action. With no code yet, count the
+  files each task names and take its lines from the size of its `mirror` exemplar; leave out the
+  excluded files.
 - The PR sections replace the phases (prefactor and foundation tasks go into the first PRs), and
   each PR ends with its own Hardening task.
 
@@ -88,8 +88,9 @@ delivers. Ask:
 - Is the MVP (usually US1) the right first cut?
 - With a per-story strategy: is each story phase a reviewable PR on its own? Split a story whose
   phase would produce an oversized PR; merge stories too small to be worth a PR.
-- With `per-pr`: for each PR estimated above `target_lines` or `max_files`, propose a split and
-  where to cut. A PR the user keeps above the target records their ok next to its **Estimate**.
+- With `per-pr`: for each PR estimated above `target_lines`, `max_lines`, or `max_files`, propose
+  a split and where to cut. A PR the user keeps above any of them records the ok in its
+  **Estimate** as `· ok: <reason>`.
 
 Iterate until approved, then write `tasks.md`.
 
