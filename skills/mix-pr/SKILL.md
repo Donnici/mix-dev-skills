@@ -1,7 +1,7 @@
 ---
 name: mix-pr
-description: Ship work as pull requests in one run, with no approval step - branch, commit, push, and open the PR (one per repo touched; single, per-story, or stacked story PRs), then report each PR's link, title, and body. Also the single owner of branch, commit, and PR naming. Use when the user runs /mix-pr or asks to open a PR, ship, or push, and whenever another mix-* skill needs a branch, a commit, or a name.
-argument-hint: "[branch | commit] [feature dir] [story] [repo]"
+description: Ship work as pull requests in one run, with no approval step - branch, commit, push, and open the PR (one per repo touched; single, per-story, stacked story, or per-pr size-bounded PRs), then report each PR's link, title, and body. Also the single owner of branch, commit, and PR naming. Use when the user runs /mix-pr or asks to open a PR, ship, or push, and whenever another mix-* skill needs a branch, a commit, a name, or a PR size.
+argument-hint: "[branch | commit | size] [feature dir] [story] [repo]"
 ---
 
 # Branches & PRs
@@ -10,8 +10,8 @@ The single owner of naming and delivery conventions. Every branch, commit, and P
 the config, never from habit.
 
 **Context**: call the Skill tool with `mix-scope` for the project config (its repos, `git` and
-`tracker` blocks). Nothing configured → `spec/[NNN]-[slug]`, strategy `single`, PR title
-`[type]: [title]`, conventional commits.
+`tracker` blocks). Nothing configured → `spec/[NNN]-[slug]`, PR branches
+`spec/[NNN]-[slug]-[pr]`, strategy `single`, PR title `[type]: [title]`, conventional commits.
 
 ## Who triggers what
 
@@ -58,6 +58,9 @@ Values that would otherwise be asked (`[ticket]`, unknown variables) are inferre
 branch name, spec, or commits; ask only when no source has them, in one question, before step 1.
 `[type]` is inferred without confirmation.
 
+With `per-pr`, ship opens only the current PR (see Delivery strategies) and leaves the later PRs
+untouched; their branches are created when their work starts.
+
 Stop and report only on: a failed preflight, a failed push (rejected, no remote, remote SHA not
 the local one), no changes and no commits ahead of
 the base, or a merge conflict. Never force-push.
@@ -89,6 +92,7 @@ Patterns are fixed text plus `[variables]`:
 | `[NNN]` | feature folder number |
 | `[slug]` | feature short name |
 | `[story]` | story id + short name, e.g. `us1-login` |
+| `[pr]` | PR number + short name from its `tasks.md` section, e.g. `pr1-base` |
 | `[title]` | feature or story title, sentence case |
 | `[type]` | inferred (feat, fix, chore, refactor, docs, test, perf) |
 | `[ticket]` | from the branch, spec, or commits, else asked; validated against `tracker.key_example` |
@@ -108,11 +112,20 @@ From `git.strategy`, unless overridden for this feature in the spec's Delivery l
 - **per-story-stacked**: a feature branch from the base using `branch_pattern` with a draft macro
   PR; story branches from the feature branch, each PR targeting it. The macro PR is marked ready
   when every story PR is merged into it.
+- **per-pr**: `tasks.md` groups the tasks into PRs, each in one repo, in merge order. Per PR, a
+  branch using `pr_branch_pattern` (see `branch`), and one PR when its tasks are done. The
+  current PR is the first in merge order whose tasks are done and whose Delivery line records no
+  PR yet; ship opens that one only.
 
 ## Actions
 
 **branch**: resolve the name, then in each repo touched `git -C <repo> switch -c <name> <base>`.
 If it exists, switch to it. Never switch over uncommitted work that belongs to another branch.
+With `per-pr`, `<base>` is the base branch for a PR with no dependency, and the branch of the PR
+it depends on while that PR is unmerged (`gh pr view <branch> --json state`; no PR found counts
+as unmerged; no `gh` → ask). When that PR is already merged, warn that the base must be the base
+branch, then `git -C <repo> fetch origin <base branch>` and branch from `origin/<base branch>`.
+The same warning applies when this PR's branch already exists and was cut from the merged one.
 
 **commit**: per repo, stage only the files the current task or story touched (check
 `git status` for strays; never stage everything blindly). Message per `commit_style`:
@@ -120,6 +133,40 @@ If it exists, switch to it. Never switch over uncommitted work that belongs to a
 a plain summary. Imperative mood, under 72 characters; a body only for a non-obvious why.
 
 **push**: `git -C <repo> push -u origin <branch>` for each repo touched.
+
+**size**: read-only; any skill may call it. Input: a repo and a base ref, or "working diff".
+Limits and patterns come from `git.pr_size` in the project's `mix.yml`; a missing key takes the
+default below. Patterns are gitignore-style globs.
+
+| Key | Default |
+|-----|---------|
+| `target_lines` / `max_lines` / `max_files` | 500 / 600 / 20 |
+| `exclude.tests` | `**/*.test.*`, `**/*.spec.*`, `**/__tests__/**`, `**/tests/**`, `**/test/**` |
+| `exclude.migrations` | `**/migrations/**`, `**/migrate/**` |
+| `exclude.lockfiles` | `*.lock`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `go.sum` |
+| `exclude.generated` | `**/generated/**`, `**/*.gen.*`, `**/__snapshots__/**`, `**/*.pb.go` |
+
+1. Set `<from>` to `git -C <repo> merge-base <base ref> HEAD`, or `HEAD` for a working diff.
+   List the changes with `git -C <repo> diff --numstat --no-renames <from>` (uncommitted changes
+   included); a binary file (`-` in numstat) counts 0 lines. Add each untracked file from
+   `git -C <repo> ls-files --others --exclude-standard`, its line count as additions.
+2. Exclude a file when its path matches an `exclude` group (the reason is the group name) or
+   its first 5 lines carry `@generated` or `DO NOT EDIT` (reason `generated`). The source a
+   generated file comes from stays counted.
+3. Sum additions + deletions of the files left: that is `lines`; their count is `files`.
+4. Report, per repo:
+
+   ```text
+   <repo> vs <base ref | working diff>: <files> files, <lines> lines
+   Over target (<target_lines>): yes|no · Over ceiling (<max_lines>): yes|no · Over files (<max_files>): yes|no
+   Excluded: <path> (<reason>), ...
+   ```
+
+No git: measure the repo's entries in the `## Files touched` list of `tasks.md`; a file created
+by the feature counts its line count, an edited one counts as a file with unknown lines. Mark the
+report `approximate`.
+
+**Done when** the report is printed for every repo asked.
 
 **pr**: title from `pr_title_pattern`; body from the repo's PR template when `pr_template: auto`
 finds one, else:
@@ -134,6 +181,9 @@ finds one, else:
 ## Scope
 - Story: <US# title> (<ticket>) · Spec: <spec link, omitted when the spec lives outside the repo>
 - Related PRs: <sibling PRs in other repos, with merge order> · Part of: <macro PR, if stacked>
+- PR <n> of <total> (per-pr only) · Base: <branch> · Depends on: <PR, or none> · Merge order:
+  <PR 1, PR 2, ...>
+- Generated files (per-pr only): <paths `size` excluded as generated; omitted when none>
 
 ## How to verify
 - [ ] <acceptance scenario as a check>
@@ -149,8 +199,9 @@ requirement delivered only in part is named as partial under **Notes for reviewe
 refused by a rate limit → the same PR through the REST API
 (`gh api repos/<owner>/<repo>/pulls -f head=<branch> -f base=<base> -f title=... -F body=@<file>`);
 GitLab → `glab mr create`; other hosts (Bitbucket, etc.) without a CLI →
-print the title and body and the create-PR URL for the remote. Record each PR URL in the story's Delivery line, and append it under `prs`
-in `state.yml` in the feature folder, next to `spec.md`:
+print the title and body and the create-PR URL for the remote. Record each PR URL in the story's
+Delivery line, or the PR section's with `per-pr`, and append it under `prs` in `state.yml` in the
+feature folder, next to `spec.md`:
 
 ```yaml
 prs:

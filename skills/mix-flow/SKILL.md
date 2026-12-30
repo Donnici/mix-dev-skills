@@ -70,7 +70,7 @@ every mode (hub, in-repo, no git), and its report names the same next step:
 
 ```yaml
 status: Planned          # Specified | Clarified | Planned | Tasked | Analyzed | Implementing | Implemented
-next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | none
+next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | /mix-pr | none
 prs:                     # optional; added by /mix-pr
   - https://github.com/acme/web/pull/5
 ```
@@ -85,6 +85,7 @@ prs:                     # optional; added by /mix-pr
 | `/mix-tasks` | Tasked | `/mix-analyze` |
 | `/mix-analyze` | Analyzed | `/mix-implement`; with CRITICAL findings, the fixing skill, or `/mix-analyze` when a direct edit fixes them |
 | `/mix-implement`, open tasks | Implementing | `/mix-implement` |
+| `/mix-implement`, `per-pr` PR boundary with its PR not opened yet | Implementing | `/mix-pr` |
 | `/mix-implement`, every task done | Implemented | `none` |
 | `/mix-review --tasks`, tasks appended | Implementing | `/mix-implement` |
 | `/mix-quick-implement` | Implementing, then Implemented | `/mix-quick-implement`, then `none` |
@@ -101,6 +102,8 @@ Chosen in `/mix-setup`, overridable per feature in `/mix-specify`:
 - **single**: one branch per repo touched, one PR per repo for the feature.
 - **per-story**: each story on its own branch and PR (per repo touched), to the base branch.
 - **per-story-stacked**: a feature branch with a macro PR; each story PR targets it.
+- **per-pr**: tasks grouped into PRs of one repo each, within the `pr_size` limits; one PR at a
+  time, from the base branch or from the branch of the PR it depends on.
 
 Names follow the configured patterns: fixed text plus `[variables]`. Default `spec/[NNN]-[slug]`
 (e.g. `spec/001-alpha-login`). `[ticket]` and custom variables are asked when needed.
@@ -170,7 +173,8 @@ A trivial edit (typo, copy, config value) can skip even that: implement directly
 │   ├── out-of-scope/            rejected requests
 │   ├── triage/                  local triage drafts
 │   └── templates/               optional project overrides of the bundled templates
-└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, checklists/, delivery.md
+└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, overview.md, checklists/,
+                                 delivery.md
                                  (or spike.md for a spike, untangle.md for an untangle)
 
 <hub>/mix-dev-skills/hub.yml     projects (name → folder) + active

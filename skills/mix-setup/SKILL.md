@@ -129,8 +129,9 @@ Multi-repo: the same branch name is used in every repo a feature touches; ask on
 different base branches.
 
 **B. Delivery strategy**: `single` (default; one branch and PR per repo touched), `per-story` (a
-branch and PR per story per repo touched), or `per-story-stacked` (feature branch with a macro
-PR; story PRs target it). Then story branch pattern, PR title pattern (`[type]: [title]`, or
+branch and PR per story per repo touched), `per-story-stacked` (feature branch with a macro
+PR; story PRs target it), or `per-pr` (tasks grouped into size-bounded PRs of one repo each,
+opened one at a time). Then story branch pattern, PR title pattern (`[type]: [title]`, or
 `[ticket] [title]` with tickets), commit style (detected, else conventional).
 
 **C. Tracker**: none / Jira / Linear / GitHub / GitLab / other, a sample key, whether agents may

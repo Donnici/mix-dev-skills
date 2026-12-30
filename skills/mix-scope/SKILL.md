@@ -29,8 +29,8 @@ The layout under the base is fixed:
 │   ├── triage/<issue>.md        local triage drafts (read-only trackers)
 │   └── templates/               optional overrides: spec.md, quick-spec.md, plan.md,
 │                                tasks.md, spike.md, constitution.md, architecture.md, system.md
-└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, checklists/, delivery.md,
-                                 or spike.md for a spike
+└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, overview.md, checklists/,
+                                 delivery.md, or spike.md for a spike
 ```
 
 Files are created lazily, when there is something to write. A skill that uses a template looks in
