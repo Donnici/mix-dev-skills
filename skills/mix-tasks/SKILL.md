@@ -45,6 +45,22 @@ when the phase is done the story works and can be demonstrated alone. Never slic
   story end to end across the repos.
 - Each task fits one focused work session and one repo; split anything larger.
 
+**With `per-pr`** (the spec's Delivery strategy), group the sliced tasks into PRs:
+
+- Each PR holds tasks of one repo, under one goal a reviewer can follow; each task sits in
+  exactly one PR and keeps its `[US#]`. A multi-repo story becomes one PR per repo, in the plan's
+  **Order of Change**.
+- Order the PRs for merge; a PR depends only on earlier PRs (`Depends on`).
+- Estimate each PR in files and lines: call the Skill tool with `mix-pr` and apply the counting
+  rule of its `size` action (limits, defaults, excluded files) to the planned change, since there
+  is no diff to measure yet: the files its tasks name and the lines they will add or remove,
+  leaving out the excluded files.
+- The PR sections replace the phases (prefactor and foundation tasks go into the first PRs), and
+  each PR ends with its own Hardening task.
+
+**Done when** every task is in one PR and every PR has a repo, a goal, an estimate, and its
+dependencies.
+
 ## 3. Write each task
 
 Use `mix-dev-skills/templates/tasks.md` when the project has one, else
@@ -59,17 +75,21 @@ Use `mix-dev-skills/templates/tasks.md` when the project has one, else
 - Lists its blockers with `(after T###)` when they are not simply the previous phase.
 - Marks `[P]` only when it touches different files from every unfinished task it could run with.
 
-Always end with the **Hardening** phase from the template.
+Always end with the **Hardening** phase from the template. With `per-pr`, each PR ends with its
+own Hardening task instead, and the Final Phase lists the hardening checklist without task IDs.
 
 ## 4. Review with the user
 
-Present the breakdown as a compact list per phase: task, blockers, what it delivers. Ask:
+Present the breakdown as a compact list per phase (per PR with `per-pr`): task, blockers, what it
+delivers. Ask:
 
 - Is the granularity right (too coarse / too fine)?
 - Are the blockers real: does each task depend only on what genuinely gates it?
 - Is the MVP (usually US1) the right first cut?
 - With a per-story strategy: is each story phase a reviewable PR on its own? Split a story whose
   phase would produce an oversized PR; merge stories too small to be worth a PR.
+- With `per-pr`: for each PR estimated above `target_lines` or `max_files`, propose a split and
+  where to cut. A PR the user keeps above the target records their ok next to its **Estimate**.
 
 Iterate until approved, then write `tasks.md`.
 
@@ -87,6 +107,10 @@ Read the spec's **Delivery** line and the config's `tracker` block.
 - Fill each story phase's **Delivery** line: ticket, the branch it will ship from (the story
   branch for `per-story` strategies, resolved through the `mix-pr` naming rules; the feature
   branch for `single`; "none" without git), and the repos it touches (one PR per repo). Update the spec's Delivery line with the codes.
+- With `per-pr`, fill each PR section's **Delivery** line instead: its repo, its branch from
+  `pr_branch_pattern` through the `mix-pr` naming rules, and its base (the base branch, or the
+  branch of the PR it depends on); "none" without git. Update the spec's Delivery line with the
+  codes as above.
 
 ## 6. Record state
 
@@ -100,10 +124,16 @@ next_step: /mix-analyze
 When the file exists, change only these two values and keep every other key (such as `prs`)
 and comment.
 
-**Done when** `state.yml` holds these values and the report names the same next step.
+Then, in every strategy, call the Skill tool with `mix-overview` `prs <feature>` to write the PRs
+table of `overview.md` (one row without `per-pr`). A failure there goes into the report and leaves
+`tasks.md` as it is.
+
+**Done when** `state.yml` holds these values, the `mix-overview` call is done or its failure is
+in the report, and the report names the same next step.
 
 ## 7. Report
 
 Path, task count per phase and per story, parallel opportunities, MVP scope, tickets created or
-collected, the branch/PR each story ships in, and the next step: `/mix-analyze` (recommended, the
-same as `next_step`) or `/mix-implement`.
+collected, the branch/PR each story ships in (with `per-pr`: each PR with its repo, estimate, and
+dependencies), and the next step: `/mix-analyze` (recommended, the same as `next_step`) or
+`/mix-implement`.

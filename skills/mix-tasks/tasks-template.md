@@ -6,7 +6,7 @@ Format: `- [ ] T### [P?] [US#?] [repo] <action> in <file> — mirror <exemplar> 
 
 - `[P]`: parallelisable (different files, no unfinished dependency).
 - `[repo]`: the repo the task runs in (`[api]`, `[web]`); omit in single-repo projects.
-- `[US#]`: user story, only in story phases.
+- `[US#]`: user story, only in story phases and PR sections.
 - `mirror`: the existing file to copy the shape of. Omit only when nothing similar exists.
 - `(after ...)`: blocking tasks; omit when the only dependency is the previous phase.
 
@@ -42,9 +42,22 @@ Shared prerequisites every story needs: schema, shared types, config. Nothing st
 
 ...
 
+## PR 1 — [Goal title] *(per-pr only: PR sections replace the phases above, in merge order)*
+
+**Goal**: [what this PR delivers]
+**Stories**: [US1, US2 (part)] · **Estimate**: [N files, ~N lines] · **Depends on**: [PR n | —]
+**Delivery**: repo [api] · branch `[PR branch | none]` from `[base | PR n branch]`
+· PR [link, once the user opens it]
+
+- [ ] T0XX [US1] [api] [action] in [file] — mirror [exemplar]
+- [ ] T0XX Hardening PR 1: Final Phase tasks over this PR's diff; size via mix-pr size (after T0XX)
+
+**Checkpoint**: PR 1 ready for `/mix-pr`.
+
 ## Final Phase: Hardening
 
-With a per-story strategy these run at the end of every story phase, before its PR.
+With a per-story strategy these run at the end of every story phase, before its PR. With
+`per-pr`, they are a checklist without task IDs that each PR's Hardening task runs.
 
 - [ ] T0XX Run the test pruning pass over tests added in this feature (mix-testing)
 - [ ] T0XX Remove comments that violate Constitution IV; remove debug logs and dead code
