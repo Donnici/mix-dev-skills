@@ -53,8 +53,8 @@ when the phase is done the story works and can be demonstrated alone. Never slic
 - Order the PRs for merge; a PR depends only on earlier PRs (`Depends on`).
 - Estimate each PR in files and lines: read the `size` rule of `mix-pr` (its limits, defaults,
   and excluded files) through the Skill tool, running no action. With no code yet, count the
-  files each task names and take its lines from the size of its `mirror` exemplar; leave out the
-  excluded files.
+  files each task names and the lines the task adds or changes, sized after its exemplar; no
+  exemplar → a rough guess, marked `~`. Leave out the excluded files.
 - The PR sections replace the phases (prefactor and foundation tasks go into the first PRs), and
   each PR ends with its own Hardening task.
 
