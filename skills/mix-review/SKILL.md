@@ -49,6 +49,17 @@ below wherever they differ.
 Skip lockfiles, generated files and binaries, and name them in the report as not reviewed.
 Confirm the target resolves and is non-empty before going further.
 
+**Size**: call the Skill tool with `mix-pr`, action `size`, per repo, with the target's base (the
+PR's `baseRefName`, the given ref, else the base branch). A PR whose head branch is not checked
+out is not measured; the report says so. Above `max_lines` or `max_files`, record one Standards
+finding (`standards`, `quick_win`, on the largest counted file, no line) with the measured size,
+the limit crossed, and a split along task or file groups. Severity `medium` when the feature's
+`overview.md` (step 2) has a **Notas** line `PR <n>:` with the user's ok to exceed, `<n>` being
+the `tasks.md` PR section whose Delivery line names this branch; else `high`. `--fix` never
+splits a PR: it lists this finding as not fixed.
+
+**Done when** the target is non-empty and each repo's size is reported or named as not measured.
+
 ## 2. Gather sources
 
 **Context**: call the Skill tool with `mix-scope` to resolve the project: its repos (one or
@@ -151,7 +162,8 @@ Checks: title <status> · description <status> · adherence <status> · out of s
 ### Tests  (n to delete · n to merge · n to rewrite · n gaps)
 - **medium · tests · quick_win** `orders.test.ts:88` "creates order" — redundant with `orders.int.test.ts:20`. Delete.
 
-Not reviewed: <skipped files>. **Worst per axis**: Standards: … · Spec: … · Bugs: … · Security: … · Architecture: … · Tests: …
+Not reviewed: <skipped files>. Size: <repo: n files, n lines | not measured>.
+**Worst per axis**: Standards: … · Spec: … · Bugs: … · Security: … · Architecture: … · Tests: …
 ```
 
 Keep the axes separate; don't rerank across them. Within an axis, list by severity.
