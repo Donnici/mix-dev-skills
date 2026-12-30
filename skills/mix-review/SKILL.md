@@ -50,14 +50,17 @@ Skip lockfiles, generated files and binaries, and name them in the report as not
 Confirm the target resolves and is non-empty before going further.
 
 **Size**: call the Skill tool with `mix-pr`, only the `size` action, never ship, per repo.
-`<base>` is the PR's `baseRefName`, the given ref, else the base branch. A bare branch name →
-run `git fetch origin <base>`, then measure against `origin/<base>`; a sha, a tag, or a ref that
-already names a remote (`origin/main`) → measure against it as given. A PR whose head branch is
-not checked out is not measured; the report says so. `size` also counts uncommitted and
+`<base>` is the PR's `baseRefName`, the given ref, else the base branch. `refs/tags/<base>`
+exists → a tag; 7 to 40 hex characters → a sha; a remote prefix (`origin/main`) → a remote ref;
+anything else → a branch. A branch → run `git fetch origin <base>`, then measure against
+`origin/<base>`; a tag, sha, or remote ref → measure against it as given. A PR whose head branch
+is not checked out is not measured; the report says so. `size` also counts uncommitted and
 untracked files, which a ref-pinned diff leaves out; the report names them when present.
-In report-only mode, skip `mix-pr` and the fetch: run `git apply --numstat pr.diff` from the
-context folder (it writes nothing) and apply the `git.pr_size` limits and exclusions that `size`
-uses. No `pr.diff` → not measured.
+In report-only mode, skip `mix-pr` and the fetch: from the working directory, run
+`git apply --numstat <context>/pr.diff` (it writes nothing), apply the `git.pr_size` limits and
+only its `exclude.*` globs (the `@generated` marker needs the file, so it does not apply), and
+count a binary (`-`) as 0 lines. `pr.diff` lacks the files the caller skipped, so this size can
+come out lower than the real one. No `pr.diff` → not measured.
 Above `max_lines` or `max_files`, record one Standards finding (`standards`, `quick_win`, on the
 largest counted file, no line) with the measured size, the limit crossed, and a split along task
 or file groups. Its severity waits for step 2's feature folder: `medium` when the Notas of its
