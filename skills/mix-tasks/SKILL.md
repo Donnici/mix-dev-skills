@@ -127,9 +127,11 @@ and comment.
 
 Then, in every strategy, call the Skill tool with `mix-overview` `prs <feature>` to write the PRs
 table of `overview.md` (one row without `per-pr`). Right after it, for each PR the user kept above
-a limit in step 4, call `mix-overview` `status <feature> pr=<n> state=pendente note="ok: <reason>"`,
-so the ok lands in the overview's **Notas**. A failure there goes into the report and leaves
-`tasks.md` as it is.
+a limit in step 4 whose **Notas** in `overview.md` have no `PR <n>: ok:` yet, call `mix-overview`
+`status <feature> pr=<n> state=<current> note="ok: <reason>"`, with `<current>` the state its
+row shows in the PRs table, so the ok lands in **Notas** without changing the row. Notes only
+append: a PR that already has an ok is skipped, and a changed reason goes into the report for
+the user to edit by hand. A failure there goes into the report and leaves `tasks.md` as it is.
 
 **Done when** `state.yml` holds these values, each `mix-overview` call (`prs`, then one `status`
 per ok) is done or its failure is in the report, and the report names the same next step.
