@@ -76,7 +76,7 @@ slices in parallel), a final review and the PR, if you asked for it.
 | `/mix-implement` | Implements task by task in each repo, reading the exemplar first and honouring the contracts; after each delivery: test pruning, comment cleanup, self-review and a **local commit only with your approval**. Never pushes or opens a PR. | command |
 | `/mix-quick-implement` | Shortcut for small changes: finds the code, confirms current behaviour, does **a single check-in** (change, test, decisions with a recommended answer, branch and commit), writes a short spec, implements test-first, prunes and records the outcome in the spec. A change that grows is handed to `/mix-specify --quick` without losing what was gathered. | command |
 | `/mix-review` | Review on 6 axes (Patterns, Spec, Tests, Bugs, Security, Architecture) with five severities (critical to info) and a `--profile quick` (one pass) or `deep` (parallel subagents and verification of each critical/high finding); fixes, creates convergence tasks or comments on the PR; with `--report`, only reads and returns summary, security, adherence and findings as a versioned JSON block (`mix-review-result`), without asking, changing or publishing anything. | command + automatic |
-| `/mix-pr` | One command, no approval: creates the branch, commits, pushes and opens the PR (one per repo; single, per story or stacked) and shows link, title and description. Want changes? Ask in chat and it edits the PR. Also owns the naming conventions. | command + automatic |
+| `/mix-pr` | One command, no approval: creates the branch, commits, pushes and opens the PR (one per repo; single, per story, stacked or size-bounded `per-pr`) and shows link, title and description. Want changes? Ask in chat and it edits the PR. Also owns the naming conventions. | command + automatic |
 | `/mix-ticket` | From ticket (or idea) to PR in one session: reads the ticket from the tracker, runs specify, clarify when needed, plan, tasks and analyze, stops **once** for you to approve the spec, implements (independent slices in parallel, in worktrees), runs the final review and opens the PR when you asked. Never merges. | command |
 | `mix-land` | Gets open PRs ready to merge: lists CI, conflicts and comments; classifies each CI failure (this PR, inherited from base, flaky, infra); reproduces before fixing; drafts replies to reviewers in your tone (`pr_reply_tone`); gives the merge order across repos. Pushes only through `/mix-pr` and on your request. | command + automatic |
 | `mix-housekeep` | Cleans worktrees and branches of merged PRs (never anything with work in it), lists what is left to push, and aligns the specs' `state.yml` and `index.md` with the real PR status. `--dry-run` only shows the plan. | command + automatic |
@@ -86,6 +86,7 @@ slices in parallel), a final review and the PR, if you asked for it.
 | `mix-spike` | Technical investigation before the spec: maps how the repos handle the subject today, runs a throwaway proof of concept, compares options and writes `spike.md` with a phased recommendation. Continues into `/mix-specify --quick` when it becomes a feature. | command + automatic |
 | `/mix-untangle` | Structural debt of a codebase or an area, across repos: maps hotspots, imports and what changes together in git; lists hidden couplings, unnecessary couplings, leftover code and special cases; redesigns from today's requirements and writes `untangle.md` with each fix above the problems it solves, in behaviour-preserving slices. Does not change code; continues via `/mix-specify --quick` (one story per slice) or `/mix-quick-implement`. | command |
 | `/mix-explain` | Explains something in clear technical language (Brazilian Portuguese by default): a spec with plan, tasks and evidence (`/mix-explain spec 0014`), an ADR, a file, a doc, a URL or a topic. Without arguments, explains the agent's last answer. Writes nothing. | command |
+| `mix-overview` | Writes and updates each feature's `overview.md`: goal, risks, strengths and weaknesses, alternatives, the PRs with status (pending, in progress, in review, merged) and next actions, each item with its source, in your language and with the `/mix-explain` writing rules. Plan, tasks, implement, pr, land and housekeep call it at each step. | automatic |
 | `/mix-self-improve` | Reads the `/insights` report, session history and your setup (CLAUDE.md, skills, hooks, MCP, settings); explains how you use Claude, strengths and weaknesses, new ways to use it, and proposes evidence-backed improvements (rules, skills, hooks, routines), applied one at a time with your approval. `routine` runs without questions. | command |
 | `/mix-migrate` | Moves Spec Kit and Matt Pocock structures to the mix layout (`mix-dev-skills/` + `specs/`), converting constitution and configuration and fixing links. | command |
 | `mix-graph` | Navigates a repo through its local code graph (the codegraph CLI, AST only, no AI, kept in a git-ignored `.codegraph/`): callers, callees, impact up to the routes that reach a change, affected tests and a file's symbols, before grep. The other skills brief their subagents with it; `/mix-review` reads the `impact.md` Shark writes. | automatic |
@@ -161,6 +162,9 @@ Configured in `/mix-setup`, adjustable per feature in `/mix-specify`:
   - `per-story`: one branch and one PR per story, straight to the base, in small continuous
     deliveries.
   - `per-story-stacked`: a feature branch with a macro PR; story PRs target it.
+  - `per-pr`: tasks grouped into PRs of one repo each, within a size limit (`pr_size`: 500
+    target lines, 600 ceiling, 20 files, tests and generated files not counted); one PR at a
+    time, each reviewed before the next.
 - **Tickets** (Jira, Linear, GitHub, GitLab, other): you give the codes you already have, or
   `/mix-tasks` creates the story tickets (through the available MCP/CLI, always with
   confirmation).
@@ -240,7 +244,7 @@ spec, with or without git, and its report states the same next step:
 
 ```yaml
 status: Planned          # Specified | Clarified | Planned | Tasked | Analyzed | Implementing | Implemented
-next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | none
+next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | /mix-pr | none
 prs:                     # optional; written by /mix-pr
   - https://github.com/acme/web/pull/5
 ```
@@ -266,7 +270,7 @@ it. Both sit at the repo root (in-repo) or in the project folder inside the hub:
 │   ├── out-of-scope/            rejected requests (triage)
 │   ├── triage/                  triage drafts (read-only tracker)
 │   └── templates/               project templates (override the defaults)
-└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, checklists/, delivery.md
+└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, overview.md, checklists/, delivery.md
                                  (with /mix-quick-implement, only a short spec.md with the Outcome and state.yml;
                                  in a spike, only spike.md; in an untangle, only untangle.md)
 
@@ -291,12 +295,13 @@ it. Both sit at the repo root (in-repo) or in the project folder inside the hub:
 | `mix-implement` | `implement` (checklist gate, phases, mark [X]) | `implement`, `tdd` | exemplar reading per task, test pruning, comment pass, ship per story |
 | `mix-review` | `converge` (missing/partial/contradicts/unrequested, append-only) | `code-review` (parallel axes, Fowler smells) | Tests, Bugs, Security and Architecture axes, AI smells, finding verification, quick/deep profiles, `--fix/--tasks/--comment/--report` |
 | `mix-testing` | — | `tdd`, `tests.md`, `mocking.md` | pruning pass, redundancy across levels |
-| `mix-pr` | — | — | pattern-based names with variables, single/per-story/stacked strategies |
+| `mix-pr` | — | — | pattern-based names with variables, single/per-story/stacked/per-pr strategies, `size` action |
 | `mix-retro` | — | `retro` | PR comments as input |
 | `mix-triage` | — | `triage` (+ `AGENT-BRIEF.md`, `OUT-OF-SCOPE.md`) | tracker labels and access via `mix.yml`, read-only mode, worktree verification, multi-repo |
 | `mix-quick-implement` | `specify`, `implement` (compacted) | `diagnosing-bugs` (signal before fix), `tdd` | size gate, single check-in, short spec with Outcome |
 | `mix-diagnose` | — | `diagnosing-bugs` (+ HITL script) | project context and incident notes, cross-repo/contract bugs, no commit/push without approval |
 | `mix-explain` | — | `wait-what` (re-explain the last message) | targets (spec, ADR, file, URL, topic), sourced evidence; writing rules adapted from [Português Técnico Simplificado](https://github.com/nosportugal/portugues-tecnico-simplificado-skill) (NOS, MIT) for pt-BR |
+| `mix-overview` | — | — | one tracking page per feature with PR status; `CLEAR-WRITING.md` copied verbatim from `mix-explain` (same NOS origin) |
 | `mix-self-improve` | — | — | `/insights` report as input; modes, evidence limits and state inspired by the `improve-system` skill from [buildpartner-plugin](https://github.com/austinmarchese/buildpartner-plugin) (own text, no copying) |
 | `mix-ticket` | — | — | orchestrates the main flow in one session, with a single checkpoint at the spec |
 | `mix-land` | — | — | CI failure classification, reproduce before fixing, replies in the configured tone, merge order |

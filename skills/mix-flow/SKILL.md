@@ -156,6 +156,8 @@ A trivial edit (typo, copy, config value) can skip even that: implement directly
 - **`mix-testing`**: how to choose seams and which tests to delete.
 - **`/mix-explain [spec NNN | adr NNNN | path | url | topic]`**: a clear, sourced explanation in
   plain technical Portuguese; with no argument, of the agent's last answer.
+- **`mix-overview`**: the feature's `overview.md`, one page with goal, risks, alternatives, PRs
+  with status, and next actions; plan, tasks, implement, pr, land, and housekeep update it.
 - **`/mix-self-improve`**: how you use Claude, strengths and friction from `/insights` and your
   sessions, and improvements (rules, skills, hooks, routines) applied on approval.
 
