@@ -52,8 +52,9 @@ Report the highest-signal findings, 50 at most (summarise the overflow).
   in more than one; a PR spanning more than one repo or with no estimate; a dependency cycle
   between PRs; a PR depending on a later one in merge order; an estimate above the ceiling lines
   or the file limit (the `mix-pr` `size` limits) with no ok. MEDIUM: an estimate above the target
-  lines with no ok. The ok is the `· ok: <reason>` in the PR's **Estimate** in `tasks.md`; a PR
-  with one gets no size finding.
+  lines with no ok. The ok is a `PR <n>: ok:` entry in the **Notas** of the feature's
+  `overview.md` (`n` is the PR section's number; `1` without `per-pr`); a PR with one gets no
+  size finding.
 
 Severity: **CRITICAL** = constitution MUST violation, or a P1 requirement with no coverage;
 **HIGH** = conflicting or untestable requirement, missing reuse that duplicates existing code;

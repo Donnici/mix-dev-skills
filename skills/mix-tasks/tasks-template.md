@@ -45,8 +45,7 @@ Shared prerequisites every story needs: schema, shared types, config. Nothing st
 ## PR 1 — [Goal title] *(per-pr only: PR sections replace the phases above, in merge order)*
 
 **Goal**: [what this PR delivers]
-**Stories**: [US1, US2 (part)] · **Estimate**: [N files, ~N lines] [· ok: reason]
-· **Depends on**: [PR n | —]
+**Stories**: [US1, US2 (part)] · **Estimate**: [N files, ~N lines] · **Depends on**: [PR n | —]
 **Delivery**: repo [api] · branch `[PR branch | none]` from `[base | PR n branch]`
 · PR [link, once the user opens it]
 
