@@ -129,7 +129,9 @@ Then, in every strategy, call the Skill tool with `mix-overview` `prs <feature>`
 table of `overview.md` (one row without `per-pr`). Right after it, for each PR the user kept above
 a limit in step 4 whose **Notas** in `overview.md` have no `PR <n>: ok:` yet, call `mix-overview`
 `status <feature> pr=<n> state=<current> note="ok: <reason>"`, with `<current>` the state its
-row shows in the PRs table, so the ok lands in **Notas** without changing the row. Notes only
+row shows in the PRs table in argument form (em andamento → `em-andamento`, em revisão →
+`em-revisao`, `pendente` and `mesclado` as they are), so the ok lands in **Notas** without
+changing the row. Notes only
 append: a PR that already has an ok is skipped, and a changed reason goes into the report for
 the user to edit by hand. A failure there goes into the report and leaves `tasks.md` as it is.
 
