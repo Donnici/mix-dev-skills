@@ -212,5 +212,12 @@ File missing → create it with only `prs`. File present → add the URL to the 
 other key (such as `status` and `next_step`) and comment. A PR that was only printed or planned
 (no git, no `gh`/`glab`) writes nothing there.
 
-**Done when** every repo touched has its PR open, the Delivery line and `prs` list them, and the
-report shows each PR's link, title, and body.
+When the work belongs to a feature folder with a `plan.md`, for each PR opened, in every strategy,
+call the Skill tool with `mix-overview` `status <feature> pr=<n> state=em-revisao url=<url>`; `<n>`
+is the PR section's number with `per-pr`, else `1` for every PR. A failure there goes into the
+report and leaves the PR as it is. With `per-pr` and PR sections still without a PR, set `next_step:
+/mix-implement` in `state.yml`, keeping the other keys.
+
+**Done when** every repo touched has its PR open, the Delivery line and `prs` list them, each
+`mix-overview` call is done or its failure is in the report, and the report shows each PR's link,
+title, and body.

@@ -42,7 +42,7 @@ quando independentes), review final e PR, se você pediu.
 | `/mix-implement` | Implementa task a task em cada repo, lendo o exemplar antes e respeitando os contratos; ao fim de cada entrega: poda de testes, limpeza de comentários, self-review e **commit local só com sua aprovação**. Nunca faz push nem abre PR. | comando |
 | `/mix-quick-implement` | Atalho para mudanças pequenas: localiza o código, confirma o comportamento atual, faz **um único check-in** (mudança, teste, decisões com resposta recomendada, branch e commit), escreve uma spec curta, implementa test-first, faz a poda e registra o resultado na spec. Mudança que cresce é encaminhada ao `/mix-specify --quick` sem perder o que foi levantado. | comando |
 | `/mix-review` | Revisão em 6 eixos (Padrões, Spec, Testes, Bugs, Segurança, Arquitetura) com cinco severidades (critical a info) e `--profile quick` (uma passada) ou `deep` (subagentes paralelos e verificação de cada achado critical/high); corrige, gera tasks de convergência ou comenta no PR; com `--report`, só lê e devolve resumo, segurança, aderência e achados num bloco JSON versionado (`mix-review-result`), sem perguntar, alterar ou publicar nada. | comando + automática |
-| `/mix-pr` | Um comando, sem aprovação: cria a branch, faz commit, push e abre o PR (um por repo; single, por história ou empilhado) e mostra link, título e descrição. Quer mudar? Peça no chat que ele edita o PR. Também é dono das convenções de nomes. | comando + automática |
+| `/mix-pr` | Um comando, sem aprovação: cria a branch, faz commit, push e abre o PR (um por repo; single, por história, empilhado ou `per-pr` com limite de tamanho) e mostra link, título e descrição. Quer mudar? Peça no chat que ele edita o PR. Também é dono das convenções de nomes. | comando + automática |
 | `/mix-ticket` | Do ticket (ou ideia) ao PR numa sessão: lê o ticket no tracker, roda specify, clarify quando precisa, plan, tasks e analyze, para **uma vez** para você aprovar a spec, implementa (fatias independentes em paralelo, em worktrees), faz o review final e abre o PR quando você pediu. Nunca faz merge. | comando |
 | `mix-land` | Deixa os PRs abertos prontos para merge: lista CI, conflitos e comentários; classifica cada falha de CI (deste PR, herdada da base, flaky, infra); reproduz antes de corrigir; rascunha respostas aos revisores no seu tom (`pr_reply_tone`); dá a ordem de merge entre repos. Push só via `/mix-pr` e com pedido seu. | comando + automática |
 | `mix-housekeep` | Limpa worktrees e branches de PRs mergeados (nunca algo com trabalho dentro), lista o que falta subir e alinha o `state.yml` das specs e o `index.md` com o status real dos PRs. `--dry-run` só mostra o plano. | comando + automática |
@@ -52,6 +52,7 @@ quando independentes), review final e PR, se você pediu.
 | `mix-spike` | Investigação técnica antes da spec: mapeia como os repos tratam o assunto hoje, roda uma prova de conceito descartável, compara opções e grava `spike.md` com recomendação em fases. Continua no `/mix-specify --quick` quando vira feature. | comando + automática |
 | `/mix-untangle` | Dívida estrutural de um codebase ou de uma área, entre repos: mapeia hotspots, imports e o que muda junto no git; lista ligações ocultas, ligações desnecessárias, código sobrando e casos especiais; redesenha a partir dos requisitos de hoje e grava `untangle.md` com cada correção acima dos problemas que resolve, em fatias sem mudança de comportamento. Não altera código; segue pelo `/mix-specify --quick` (uma história por fatia) ou `/mix-quick-implement`. | comando |
 | `/mix-explain` | Explica algo em português técnico claro: uma spec com plano, tasks e evidências (`/mix-explain spec 0014`), um ADR, um arquivo, uma doc, uma URL ou um tema. Sem argumento, explica a última resposta do agente. Não grava nada. | comando |
+| `mix-overview` | Escreve e atualiza o `overview.md` de cada feature: objetivo, riscos, pontos fortes e fracos, alternativas, os PRs com status (pendente, em andamento, em revisão, mesclado) e as próximas ações, cada item com fonte, no seu idioma e com as regras de escrita do `/mix-explain`. Plan, tasks, implement, pr, land e housekeep a chamam a cada passo. | automática |
 | `/mix-self-improve` | Lê o relatório do `/insights`, o histórico de sessões e o seu setup (CLAUDE.md, skills, hooks, MCP, settings); explica como você usa o Claude, pontos positivos e negativos, novos jeitos de usar, e propõe melhorias com evidência (regras, skills, hooks, rotinas), aplicadas uma a uma com sua aprovação. `routine` roda sem perguntas. | comando |
 | `/mix-migrate` | Move a estrutura do Spec Kit e das skills do Matt para o layout do mix (`mix-dev-skills/` + `specs/`), convertendo constituição e configuração e corrigindo links. | comando |
 | `mix-graph` | Navega um repo pelo grafo do código local (CLI codegraph, só AST, sem IA, guardado num `.codegraph/` que o git ignora): chamadores, chamados, impacto até as rotas que alcançam uma mudança, testes afetados e símbolos de um arquivo, antes do grep. As outras skills orientam seus subagentes com ela; o `/mix-review` lê o `impact.md` que o Shark escreve. | automática |
@@ -121,6 +122,9 @@ Configurado no `/mix-setup`, ajustável por feature no `/mix-specify`:
   - `single`: uma branch e um PR para a feature toda ("implemente com este código de branch").
   - `per-story`: uma branch e um PR por história, direto na base, em entregas pequenas e contínuas.
   - `per-story-stacked`: branch da feature com PR macro; os PRs das histórias apontam para ela.
+  - `per-pr`: tarefas agrupadas em PRs de um repo cada, dentro de um limite de tamanho
+    (`pr_size`: meta de 500 linhas, teto de 600, 20 arquivos, sem contar testes e gerados); um PR
+    por vez, cada um revisado antes do próximo.
 - **Tickets** (Jira, Linear, GitHub, GitLab, outro): você informa os códigos que já tem, ou o
   `/mix-tasks` cria os tickets das histórias (via MCP/CLI disponível, sempre com confirmação).
 
@@ -199,7 +203,7 @@ sem git, e o relatório dela informa o mesmo próximo passo:
 
 ```yaml
 status: Planned          # Specified | Clarified | Planned | Tasked | Analyzed | Implementing | Implemented
-next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | none
+next_step: /mix-tasks    # /mix-clarify | /mix-plan | /mix-tasks | /mix-analyze | /mix-implement | /mix-quick-implement | /mix-pr | none
 prs:                     # opcional; gravado pelo /mix-pr
   - https://github.com/acme/web/pull/5
 ```
@@ -225,7 +229,7 @@ As duas ficam na raiz do repo (in-repo) ou na pasta do projeto dentro do hub:
 │   ├── out-of-scope/            pedidos rejeitados (triagem)
 │   ├── triage/                  rascunhos de triagem (tracker só-leitura)
 │   └── templates/               templates próprios do projeto (sobrepõem os padrão)
-└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, checklists/, delivery.md
+└── specs/NNN-slug/              spec.md, plan.md, tasks.md, state.yml, overview.md, checklists/, delivery.md
                                  (no /mix-quick-implement, só um spec.md curto com o Outcome e o state.yml;
                                  num spike, só o spike.md; num untangle, só o untangle.md)
 
@@ -250,12 +254,13 @@ As duas ficam na raiz do repo (in-repo) ou na pasta do projeto dentro do hub:
 | `mix-implement` | `implement` (gate de checklists, fases, marcar [X]) | `implement`, `tdd` | leitura de exemplar por task, poda de testes, passe de comentários, ship por história |
 | `mix-review` | `converge` (missing/partial/contradicts/unrequested, append-only) | `code-review` (eixos em paralelo, smells do Fowler) | eixos de Testes, Bugs, Segurança e Arquitetura, AI-smells, verificação de achados, perfis quick/deep, `--fix/--tasks/--comment/--report` |
 | `mix-testing` | — | `tdd`, `tests.md`, `mocking.md` | passe de poda, redundância entre níveis |
-| `mix-pr` | — | — | nomes por padrão com variáveis, estratégias single/per-story/stacked |
+| `mix-pr` | — | — | nomes por padrão com variáveis, estratégias single/per-story/stacked/per-pr, ação `size` |
 | `mix-retro` | — | `retro` | comentários de PR como entrada |
 | `mix-triage` | — | `triage` (+ `AGENT-BRIEF.md`, `OUT-OF-SCOPE.md`) | labels e acesso do tracker via `mix.yml`, modo só-leitura, verificação em worktree, multi-repo |
 | `mix-quick-implement` | `specify`, `implement` (compactados) | `diagnosing-bugs` (sinal antes do fix), `tdd` | gate de tamanho, check-in único, spec curta com Outcome |
 | `mix-diagnose` | — | `diagnosing-bugs` (+ script HITL) | contexto do projeto e notas de incidentes, bugs entre repos/contratos, sem commit/push sem aprovação |
 | `mix-explain` | — | `wait-what` (reexplicar a última mensagem) | alvos (spec, ADR, arquivo, URL, tema), evidências com fonte; regras de escrita adaptadas do [Português Técnico Simplificado](https://github.com/nosportugal/portugues-tecnico-simplificado-skill) (NOS, MIT) para pt-BR |
+| `mix-overview` | — | — | uma página de acompanhamento por feature com o status dos PRs; `CLEAR-WRITING.md` copiado literalmente do `mix-explain` (mesma origem NOS) |
 | `mix-self-improve` | — | — | relatório do `/insights` como entrada; ideia de modos, limites de evidência e estado inspirada na skill `improve-system` do [buildpartner-plugin](https://github.com/austinmarchese/buildpartner-plugin) (texto próprio, sem cópia) |
 | `mix-ticket` | — | — | orquestra o fluxo principal numa sessão, com um único checkpoint na spec |
 | `mix-land` | — | — | classificação de falhas de CI, reprodução antes do fix, respostas no tom configurado, ordem de merge |
