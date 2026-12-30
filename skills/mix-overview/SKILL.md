@@ -32,8 +32,9 @@ project's `mix-dev-skills/` folder wins). Every write follows these rules:
   the file, and appends one line to **Histórico**, keeping the last 5:
   `<date> · <operation> · PR <n>` (or `—`), the operation written as `create`, `prs`, or
   `status` plus the state in full (`status em andamento`), as in the PRs table. A `status` call
-  that keeps the row's state appends `<date> · note · PR <n>` when it carries a `note`, and no
-  line when it only adds a `url` or a `size`.
+  that changes the state appends only the `status` line, even when it carries a `note`. One that
+  keeps the row's state appends `<date> · note · PR <n>` when it carries a `note`, and no line
+  when it only adds a `url` or a `size`.
 
 **Done when** the file has the template's headings, no template guidance, and every item carries
 a source.

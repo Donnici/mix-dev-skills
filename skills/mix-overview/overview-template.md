@@ -51,4 +51,4 @@ Notas: [PR n: note (YYYY-MM-DD)]
 ## Histórico
 
 <!-- The last 5 operations, oldest first; drop the oldest past 5. -->
-- [YYYY-MM-DD] · [create | prs | status <state>] · [PR n or —]
+- [YYYY-MM-DD] · [create | prs | status <state> | note] · [PR n or —]
