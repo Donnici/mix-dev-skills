@@ -42,7 +42,7 @@ Notas: [PR n: note (YYYY-MM-DD)]
 
 ## Próximas ações
 
-1. [Next concrete step, who runs it, and the command when there is one]
+1. [Next concrete step, who runs it, and the command when there is one] ([source])
 
 ## Fontes
 

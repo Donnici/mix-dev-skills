@@ -29,8 +29,9 @@ project's `mix-dev-skills/` folder wins). Every write follows these rules:
 - **Clear writing**: apply the structural rules and the checklist of
   [CLEAR-WRITING.md](CLEAR-WRITING.md) to every sentence you write.
 - **Only your sections change**: each operation rewrites the sections it names, keeps the rest of
-  the file, and appends one line to **Histórico** (`<date> · <operation> · PR <n>` or `—`),
-  keeping the last 5.
+  the file, and appends one line to **Histórico**, keeping the last 5:
+  `<date> · <operation> · PR <n>` (or `—`), the operation written as `create`, `prs`, or
+  `status` plus the state in full (`status em andamento`), as in the PRs table.
 
 **Done when** the file has the template's headings, no template guidance, and every item carries
 a source.
@@ -76,16 +77,20 @@ Called by `mix-implement` (`em-andamento`, `size=` once measured), `mix-pr` (`em
 
 | Argument | Meaning |
 |----------|---------|
-| `pr` | the PR section's number in `tasks.md` (`1`); without `per-pr`, `1` |
+| `pr` | the PR section's number in `tasks.md` (e.g. `2`); without `per-pr`, every PR uses `1` |
 | `state` | `pendente`, `em-andamento`, `em-revisao`, `mesclado`, written in the table as pendente, em andamento, em revisão, mesclado |
-| `url` | added to the Link cell; a row with several repos keeps one link per repo |
+| `url` | added to the Link cell, never replacing a link already there: row `1` collects one link per PR (several repos, or several story PRs in one repo) |
 | `size` | the measured size the caller got from `mix-pr` `size`, written as `N arquivos, N linhas`; this skill measures nothing |
 | `note` | added to **Notas** as `PR <n>: <note> (<date>)`, e.g. the user's ok for a PR over the ceiling |
+
+Check the arguments first. An empty PRs table → run `prs`, then go on. A `state` outside the four
+values, or no row `pr=<n>` after that → change nothing, and tell the caller which argument failed.
 
 Change that row, then rewrite **Próximas ações** from the PRs table and `state.yml` `next_step`:
 the PR in progress or under review first, then the next `pendente` PRs and what they wait on.
 
-**Done when** the row shows the new state and **Próximas ações** agrees with the table.
+**Done when** the row shows the new state and **Próximas ações** agrees with the table, or the
+caller got the failed argument and the file is unchanged.
 
 ### No `overview.md` yet
 
