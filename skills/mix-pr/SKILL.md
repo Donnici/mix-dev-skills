@@ -213,9 +213,9 @@ other key (such as `status` and `next_step`) and comment. A PR that was only pri
 (no git, no `gh`/`glab`) writes nothing there.
 
 When the work belongs to a feature folder with a `plan.md`, for each PR opened, in every strategy,
-call the Skill tool with `mix-overview` `status <feature> <PR> em revisão <url>`; `<PR>` is the PR
-section's number with `per-pr`, else the feature's single row. With `per-pr` and PR sections still
-without a PR, set `next_step: /mix-implement` in `state.yml`, keeping the other keys.
+call the Skill tool with `mix-overview` `status <feature> pr=<n> state=em-revisao url=<url>`; `<n>`
+is the PR section's number with `per-pr`, else `1`. With `per-pr` and PR sections still without a
+PR, set `next_step: /mix-implement` in `state.yml`, keeping the other keys.
 
 **Done when** every repo touched has its PR open, the Delivery line and `prs` list them, the
 `overview.md` row (when called) reads `em revisão` with the link, and the report shows each PR's
