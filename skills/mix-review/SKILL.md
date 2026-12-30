@@ -49,14 +49,17 @@ below wherever they differ.
 Skip lockfiles, generated files and binaries, and name them in the report as not reviewed.
 Confirm the target resolves and is non-empty before going further.
 
-**Size**: call the Skill tool with `mix-pr`, action `size`, per repo, with the target's base (the
-PR's `baseRefName`, the given ref, else the base branch). A PR whose head branch is not checked
-out is not measured; the report says so. Above `max_lines` or `max_files`, record one Standards
-finding (`standards`, `quick_win`, on the largest counted file, no line) with the measured size,
-the limit crossed, and a split along task or file groups. Severity `medium` when the feature's
-`overview.md` (step 2) has a **Notas** line `PR <n>:` with the user's ok to exceed, `<n>` being
-the `tasks.md` PR section whose Delivery line names this branch; else `high`. `--fix` never
-splits a PR: it lists this finding as not fixed.
+**Size**: call the Skill tool with `mix-pr`, only the `size` action, never ship, per repo. Run
+`git fetch origin <base>` (skip it in report-only mode) and measure against `origin/<base>`,
+`<base>` being the PR's `baseRefName`, the given ref, else the base branch. A PR whose head
+branch is not checked out is not measured; the report says so. `size` also counts uncommitted
+and untracked files, which a ref-pinned diff leaves out; the report names them when present.
+Above `max_lines` or `max_files`, record one Standards finding (`standards`, `quick_win`, on the
+largest counted file, no line) with the measured size, the limit crossed, and a split along task
+or file groups. Its severity waits for step 2's feature folder: `medium` when the Notas of its
+`overview.md` hold `PR <n>: ok:`, `<n>` being the `tasks.md` PR section whose Delivery line
+names this branch (`1` without `per-pr`); else `high`. `--fix` never splits a PR: it lists this
+finding as not fixed; `--tasks` turns it into a split task that only the user decides.
 
 **Done when** the target is non-empty and each repo's size is reported or named as not measured.
 

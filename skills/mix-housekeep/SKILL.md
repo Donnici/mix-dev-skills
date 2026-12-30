@@ -70,10 +70,11 @@ from step 1:
 - The project's `index.md` (hub only, when it keeps one): a spec's line that no longer matches
   (says open, the PR is merged) is updated in the index's own style, following the hub's
   conventions (frontmatter `updated:` date).
-- Each merged PR in `prs`, when the feature folder has `plan.md`: call the Skill tool with
-  `mix-overview` `status <feature> pr=<n> state=mesclado url=<url>`, `<n>` being the `tasks.md`
-  PR section whose Delivery line names that PR (`1` without `per-pr`); skip rows `overview.md`
-  already shows as mesclado. A `mix-overview` failure goes into the report and blocks nothing.
+- Each PR in `prs` merged (state from step 1, else `gh pr view <url> --json state,mergedAt`),
+  when the feature folder has `plan.md`: call the Skill tool with `mix-overview`
+  `status <feature> pr=<n> state=mesclado url=<url>`, `<n>` being the `tasks.md` PR section whose
+  Delivery line names that PR (`1` without `per-pr`); skip rows `overview.md` already shows as
+  mesclado. A `mix-overview` failure goes into the report and blocks nothing.
 
 **Done when** each mismatch is fixed with approval or listed in the report, and each merged PR's
 overview row says mesclado or its failure is in the report.
