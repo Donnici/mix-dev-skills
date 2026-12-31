@@ -87,6 +87,7 @@ prs:                     # optional; added by /mix-pr
 | `/mix-implement`, open tasks | Implementing | `/mix-implement` |
 | `/mix-implement`, `per-pr` PR boundary with its PR not opened yet | Implementing | `/mix-pr` |
 | `/mix-implement`, every task done | Implemented | `none` |
+| `/mix-pr`, `per-pr`, PR opened | unchanged | `none` when every PR section has a PR and every task is done, else `/mix-implement` |
 | `/mix-review --tasks`, tasks appended | Implementing | `/mix-implement` |
 | `/mix-quick-implement` | Implementing, then Implemented | `/mix-quick-implement`, then `none` |
 

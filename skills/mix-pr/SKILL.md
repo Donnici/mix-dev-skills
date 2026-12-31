@@ -210,15 +210,18 @@ prs:
 
 File missing → create it with only `prs`. File present → add the URL to the list and keep every
 other key (such as `status` and `next_step`) and comment. A PR that was only printed (no
-`gh`/`glab`): ask for its URL once the user opens it by hand, and record that URL as an opened
-PR, in the Delivery line, `prs`, and the `mix-overview` call below; no URL, or no git, writes
-nothing there.
+`gh`/`glab`): ask for its URL once the user opens it by hand. Accept it only when it has
+`/pull/<n>` or `/merge_requests/<n>` and the host and `<owner>/<repo>` of `git remote get-url
+origin`; else ask again. Record an accepted URL as an opened PR, in the Delivery line, `prs` (once:
+a URL already there is not added again), and the `mix-overview` call below; no URL, or no git,
+writes nothing there.
 
 When the work belongs to a feature folder with a `plan.md`, for each PR opened, in every strategy,
 call the Skill tool with `mix-overview` `status <feature> pr=<n> state=em-revisao url=<url>`; `<n>`
 is the PR section's number with `per-pr`, else `1` for every PR. A failure there goes into the
 report and leaves the PR as it is. With `per-pr`, set `next_step` in `state.yml`, keeping the
-other keys: `/mix-implement` while a PR section is still without a PR, else `none`.
+other keys: `none` when every PR section has a PR and every task in `tasks.md` is done, else
+`/mix-implement`.
 
 **Done when** every repo touched has its PR open, the Delivery line and `prs` list them, each
 `mix-overview` call is done or its failure is in the report, and the report shows each PR's link,

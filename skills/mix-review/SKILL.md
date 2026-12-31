@@ -68,10 +68,11 @@ largest counted file, no line) with the measured size, the limit crossed, and a 
 or file groups. Its severity waits for step 2's feature folder: `high` when its spec's
 **Delivery** line says `per-pr` and the Notas of its `overview.md` hold no `PR <n>: ok:`, `<n>`
 being the `tasks.md` PR section whose Delivery line names this branch; else `medium` (every other
-strategy, or no feature folder found). When the overrun disappears without the uncommitted and
-untracked files, the finding stays `medium` and the report says so. A repo not measured never
-gets a `high`. `--fix` never splits a PR: it lists this finding as not fixed;
-`--tasks` turns it into a split task that only the user decides.
+strategy, or no feature folder found). `per-pr` with no PR section naming this branch, or a size
+measured against a local base, → at most `medium`, and the report says why. When the overrun
+disappears without the uncommitted and untracked files, the finding stays `medium` and the report
+says so. A repo not measured never gets a `high`. `--fix` never splits a PR: it lists this
+finding as not fixed; `--tasks` turns it into a split task that only the user decides.
 
 **Done when** the target is non-empty and each repo's size is reported or named as not measured.
 
@@ -86,7 +87,7 @@ several) and the paths to the constitution, architecture docs, glossary, ADRs, a
   configs (anything a tool already enforces is skipped).
 - **Spec**: the feature folder whose spec **Delivery** line, or the Delivery line of a PR section
   in its `tasks.md`, names this branch or ticket, issue links in the PR body or commits, or a path
-  the user gave; plus `sources.json` in report mode.
+  the user gave; plus `sources.json` in report mode. Several features match → ask which.
   For a story PR, scope the axis to that story's requirements and scenarios. None found → ask;
   if there is none, adherence is empty and the report says so.
 - **Architecture**: the architecture doc, ADRs in the touched area, and the constitution's
