@@ -23,7 +23,8 @@ project's `mix-dev-skills/` folder wins). Every write follows these rules:
 - **Sourced claims only**: each item names the artifact it comes from (`spec.md`, `plan.md`,
   `tasks.md`, `state.yml`, a PR). A claim no artifact supports stays out; a section left empty
   reads "nenhum registrado".
-- **No repetition**: each fact lives in one section; the others refer to it.
+- **No repetition**: each fact lives in one section; the others refer to it. A fact two sources
+  state (a plan Risk that is also a Decision's cost) goes in the first section that takes it.
 - **User's language**: headings stay as in the template; the text is in the language the user
   writes in.
 - **Clear writing**: apply the structural rules and the checklist of
@@ -51,9 +52,9 @@ write each section from these sources only:
 | Section | Source |
 |---------|--------|
 | **Objetivo** | spec Problem Statement and Solution |
-| **Riscos e pontos de atenção** | plan Risks, and the cost each plan Decision accepts as a trade-off |
-| **Pontos fortes** | gains the plan states: Prior Art & Reuse, Decisions with an explicit reason |
-| **Pontos fracos** | plan Complexity Tracking |
+| **Riscos e pontos de atenção** | plan Risks |
+| **Pontos fortes** | plan Prior Art & Reuse, and the reason each plan Decision gives |
+| **Pontos fracos** | plan Complexity Tracking, and the cost each plan Decision accepts as a trade-off |
 | **Alternativas consideradas** | the options plan Decisions reject, with the reason |
 | **Próximas ações** | `state.yml` `next_step` |
 | **Fontes** | every file read |

@@ -53,9 +53,11 @@ Confirm the target resolves and is non-empty before going further.
 `<base>` is the PR's `baseRefName`, the given ref, else the base branch. `refs/tags/<base>`
 exists → a tag; 7 to 40 hex characters → a sha; a remote prefix (`origin/main`) → a remote ref;
 anything else → a branch. A branch → run `git fetch origin <base>`, then measure against
-`origin/<base>`; a tag, sha, or remote ref → measure against it as given. A PR whose head branch
-is not checked out is not measured; the report says so. `size` also counts uncommitted and
-untracked files, which a ref-pinned diff leaves out; the report names them when present.
+`origin/<base>`; no remote or a failed fetch → measure against the local `<base>` and say in the
+report that the size is against a local base that may be stale. A tag, sha, or remote ref →
+measure against it as given. A PR whose head branch is not checked out is not measured; the
+report says so. `size` also counts uncommitted and untracked files, which a ref-pinned diff
+leaves out; the report names them when present.
 In report-only mode, skip `mix-pr` and the fetch: from the working directory, run
 `git apply --numstat <context>/pr.diff` (it writes nothing), apply the `git.pr_size` limits and
 only its `exclude.*` globs (the `@generated` marker needs the file, so it does not apply), and
@@ -63,12 +65,14 @@ count a binary (`-`) as 0 lines. `pr.diff` lacks the files the caller skipped, s
 come out lower than the real one. No `pr.diff` → not measured.
 Above `max_lines` or `max_files`, record one Standards finding (`standards`, `quick_win`, on the
 largest counted file, no line) with the measured size, the limit crossed, and a split along task
-or file groups. Its severity waits for step 2's feature folder: `medium` when the Notas of its
-`overview.md` hold `PR <n>: ok:`, `<n>` being the `tasks.md` PR section whose Delivery line
-names this branch (`1` without `per-pr`); else `high`. When the overrun disappears without the
-uncommitted and untracked files, the finding stays `medium` and the report says so. A repo not
-measured never gets a `high`. `--fix` never splits a PR: it lists this finding as not fixed;
-`--tasks` turns it into a split task that only the user decides.
+or file groups. Its severity waits for step 2's feature folder: `high` when its spec's
+**Delivery** line says `per-pr` and the Notas of its `overview.md` hold no `PR <n>: ok:`, `<n>`
+being the `tasks.md` PR section whose Delivery line names this branch; else `medium` (every other
+strategy, or no feature folder found). `per-pr` with no PR section naming this branch, or a size
+measured against a local base, → at most `medium`, and the report says why. When the overrun
+disappears without the uncommitted and untracked files, the finding stays `medium` and the report
+says so. A repo not measured never gets a `high`. `--fix` never splits a PR: it lists this
+finding as not fixed; `--tasks` turns it into a split task that only the user decides.
 
 **Done when** the target is non-empty and each repo's size is reported or named as not measured.
 
@@ -81,8 +85,11 @@ several) and the paths to the constitution, architecture docs, glossary, ADRs, a
   touched folders), `.cursor/rules/`, `.cursorrules`, `.github/copilot-instructions.md`,
   `.windsurfrules`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, the glossary; and the lint/format
   configs (anything a tool already enforces is skipped).
-- **Spec**: the feature folder whose spec **Delivery** line names this branch or ticket, issue
-  links in the PR body or commits, or a path the user gave; plus `sources.json` in report mode.
+- **Spec**: the feature folder whose spec **Delivery** line, or the Delivery line of a PR section
+  in its `tasks.md`, names this branch or ticket, issue links in the PR body or commits, or a path
+  the user gave; plus `sources.json` in report mode. Several features match → ask which; no
+  answer, or `--report`, → treat it as no feature found (Spec empty, size finding at most
+  `medium`) and say so in the report.
   For a story PR, scope the axis to that story's requirements and scenarios. None found → ask;
   if there is none, adherence is empty and the report says so.
 - **Architecture**: the architecture doc, ADRs in the touched area, and the constitution's
