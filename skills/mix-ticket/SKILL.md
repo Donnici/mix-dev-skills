@@ -72,6 +72,11 @@ implementer subagents, as `mix-implement` section 2 allows; two subagents in one
 in their own git worktree (`git worktree add`) on their story's branch. New behaviour stays
 behind the feature flag the plan names, when it names one.
 
+With `per-pr`, `mix-implement` covers one PR per run. Answer 3 was yes → loop per PR section in
+merge order: follow `mix-implement` for that PR, step 5 over its diff, step 6 for it, then pause
+until the user confirms they reviewed it; that yes answers `mix-implement`'s review question for
+the next PR. Answer 3 was no → stop after the first PR and name `/mix-pr`.
+
 **Done when** `state.yml` reads `status: Implemented`, or the run halted with the reason shown.
 
 ## 5. Final review
@@ -85,7 +90,8 @@ the report as a known gap, never hidden.
 ## 6. Ship
 
 Answer 3 was yes → call the Skill tool with `mix-pr` (ship): the user's request is the approval.
-Otherwise skip and name `/mix-pr` as the next step. Never merge.
+Otherwise skip and name `/mix-pr` as the next step. Never merge. With `per-pr`, ship opens only
+the current PR and the loop of step 4 resumes after the review pause.
 
 **Done when** each repo touched has its PR open, or the report names `/mix-pr`.
 

@@ -31,7 +31,10 @@ project's `mix-dev-skills/` folder wins). Every write follows these rules:
 - **Only your sections change**: each operation rewrites the sections it names, keeps the rest of
   the file, and appends one line to **Histórico**, keeping the last 5:
   `<date> · <operation> · PR <n>` (or `—`), the operation written as `create`, `prs`, or
-  `status` plus the state in full (`status em andamento`), as in the PRs table.
+  `status` plus the state in full (`status em andamento`), as in the PRs table. A `status` call
+  that changes the state appends only the `status` line, even when it carries a `note`. One that
+  keeps the row's state appends `<date> · note · PR <n>` when it carries a `note`, and no line
+  otherwise.
 
 **Done when** the file has the template's headings, no template guidance, and every item carries
 a source.
@@ -81,7 +84,7 @@ Called by `mix-implement` (`em-andamento`, `size=` once measured), `mix-pr` (`em
 | `state` | `pendente`, `em-andamento`, `em-revisao`, `mesclado`, written in the table as pendente, em andamento, em revisão, mesclado |
 | `url` | added to the Link cell, never replacing a link already there: row `1` collects one link per PR (several repos, or several story PRs in one repo); a URL already in the cell is not added again |
 | `size` | the measured size the caller got from `mix-pr` `size`, written as `N arquivos, N linhas`; this skill measures nothing |
-| `note` | added to **Notas** as `PR <n>: <note> (<date>)`, e.g. the user's ok for a PR over the ceiling |
+| `note` | added to **Notas** as `PR <n>: <note> (<date>)`; the user's ok for a PR above `target_lines`, `max_lines`, or `max_files` is `note="ok: <reason>"` |
 
 Check the arguments first, in this order. A `state` outside the four values → change nothing, and
 tell the caller. An empty PRs table → run `prs` when `tasks.md` exists. Still no row `pr=<n>` →

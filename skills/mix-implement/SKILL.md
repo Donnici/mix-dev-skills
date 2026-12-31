@@ -48,7 +48,8 @@ create or edit it; that list is the diff for hardening and review.
 **Delivery**: read the spec's **Delivery** line and each story's Delivery line in `tasks.md`.
 Strategy `single` → work on the feature branch in each repo touched (create it through `mix-pr`
 `branch` if missing, after the user confirms the name). Per-story strategies → each story works
-on its own branch (step 2). Without git, skip every branch and commit step.
+on its own branch (step 2). `per-pr` → each PR section of `tasks.md` is a delivery unit with its
+own branch, and a run covers one PR (step 2). Without git, skip every branch and commit step.
 
 ## 2. Work the tasks
 
@@ -57,6 +58,20 @@ In order, respecting `(after T###)` blockers and phase checkpoints. Each task na
 to the story's branch in each repo before its first task there, creating it through `mix-pr`
 `branch` (from the base branch, the feature branch when stacked, or the blocking story's branch).
 Never switch branches over uncommitted work: stop and ask.
+
+With `per-pr`, the current PR is the first PR section in merge order with open tasks. Its row in
+`overview.md` reads mesclado → stop and ask, proposing to move those tasks to a new PR section;
+the row stays mesclado. Before its first task, check the previous PR (PR 1 has none and starts
+at once): its Delivery line records no PR → stop and name `/mix-pr`; it records one → unless its
+row in `overview.md` reads mesclado, ask whether the user reviewed it and start only on a yes (no
+merge is needed). Then create the branch through `mix-pr` `branch`, which picks the base.
+
+When a delivery unit starts (a story, a PR section, or the first task with `single`) in a feature
+with a `plan.md`, call the Skill tool with `mix-overview` `status <feature> pr=<n>
+state=<state>`; `<n>` is the PR section's number with `per-pr`, else `1`. `<state>` comes from
+the row's state, so the row never moves back: pendente and em andamento → `em-andamento`, em
+revisão → `em-revisao`, mesclado → `mesclado`. A failure there goes into the report and
+leaves the work as it is.
 
 For **each task**:
 
@@ -105,8 +120,9 @@ it touches (`mix-graph`); sync the graph after editing code in an area you will 
 
 ## 3. Harden
 
-At each **delivery boundary** (the end of every story with a per-story strategy, or after the last
-task with `single`), over that unit's diff in every repo it touched:
+At each **delivery boundary** (the end of every story with a per-story strategy, of every PR
+section with `per-pr`, or after the last task with `single`), over that unit's diff in every repo
+it touched:
 
 1. **Quality gates.** Full suite and all gates per repo; everything green except baseline failures.
 2. **Test pruning pass** from the `mix-testing` skill over every test the unit added or changed.
@@ -118,10 +134,17 @@ task with `single`), over that unit's diff in every repo it touched:
 5. **Self-review**: call the Skill tool with `mix-review` with `--fix`, scoped to this unit's diff
    and its story. Fix every blocking finding and every one you agree with; list the rest with your
    reason. Re-run the gates.
-6. **Offer a local commit** (git only): show, per repo, the files and the commit message from the
+6. **Measure** (`per-pr` only): call the Skill tool with `mix-pr` `size` for the PR's repo against
+   the base its branch was cut from. Over `max_lines` or `max_files` → stop and propose a split
+   (which tasks move to a new PR section); go on only on an explicit yes. Then call the Skill
+   tool with `mix-overview` `status <feature> pr=<n> state=<state> size=<files>/<lines>`
+   (`<state>` as in section 2), adding `note="ok: <reason>"` for a yes when the overview
+   **Notas** have no `PR <n>: ok:` yet.
+7. **Offer a local commit** (git only): show, per repo, the files and the commit message from the
    `mix-pr` naming rules, and ask. When the spec lives in that repo, write `state.yml` first
    (section 4) and include it. Commit only on an explicit yes. Then continue to the next story,
-   or stop if the user declined and the next story needs a different branch.
+   or stop if the user declined and the next story needs a different branch. With `per-pr`,
+   stop after the commit: the next PR starts in a new run (step 2).
 
 ## 4. Record state
 
@@ -134,14 +157,16 @@ status: Implementing
 next_step: /mix-implement
 ```
 
-With every task done, `status: Implemented` and `next_step: none`. When the file exists, change
-only these two values and keep every other key (such as `prs`) and comment.
+With every task done, `status: Implemented` and `next_step: none`. With `per-pr`, a run that
+reached a PR boundary writes `next_step: /mix-pr`, whatever tasks remain. When the file exists,
+change only these two values and keep every other key (such as `prs`) and comment.
 
 **Done when** `state.yml` matches the task count and the report names the same next step.
 
 ## 5. Report
 
-Tasks completed; files changed per repo; tests added / deleted / merged in the pruning pass;
-comments removed; review findings fixed vs left (with reasons); local commits made; branches
+Tasks completed; files changed per repo; with `per-pr`, the PR's measured size; tests added /
+deleted / merged in the pruning pass; comments removed; review findings fixed vs left (with
+reasons); local commits made; branches
 ready to push and the command to do it (`/mix-pr`); things noticed out of
 scope; deviations from the plan; and the next step, the same as `next_step`.

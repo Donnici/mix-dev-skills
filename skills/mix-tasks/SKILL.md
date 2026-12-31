@@ -89,8 +89,8 @@ delivers. Ask:
 - With a per-story strategy: is each story phase a reviewable PR on its own? Split a story whose
   phase would produce an oversized PR; merge stories too small to be worth a PR.
 - With `per-pr`: for each PR estimated above `target_lines`, `max_lines`, or `max_files`, propose
-  a split and where to cut. A PR the user keeps above any of them records the ok in its
-  **Estimate** as `· ok: <reason>`.
+  a split and where to cut. For a PR the user keeps above any of them, note the user's reason:
+  step 6 records it as their ok.
 
 Iterate until approved, then write `tasks.md`.
 
@@ -126,11 +126,17 @@ When the file exists, change only these two values and keep every other key (suc
 and comment.
 
 Then, in every strategy, call the Skill tool with `mix-overview` `prs <feature>` to write the PRs
-table of `overview.md` (one row without `per-pr`). A failure there goes into the report and leaves
-`tasks.md` as it is.
+table of `overview.md` (one row without `per-pr`). Right after it, for each PR the user kept above
+a limit in step 4 whose **Notas** in `overview.md` have no `PR <n>: ok:` yet, call `mix-overview`
+`status <feature> pr=<n> state=<current> note="ok: <reason>"`, with `<current>` the state its
+row shows in the PRs table in argument form (em andamento → `em-andamento`, em revisão →
+`em-revisao`, `pendente` and `mesclado` as they are), so the ok lands in **Notas** without
+changing the row. Notes only
+append: a PR that already has an ok is skipped, and a changed reason goes into the report for
+the user to edit by hand. A failure there goes into the report and leaves `tasks.md` as it is.
 
-**Done when** `state.yml` holds these values, the `mix-overview` call is done or its failure is
-in the report, and the report names the same next step.
+**Done when** `state.yml` holds these values, each `mix-overview` call (`prs`, then one `status`
+per ok) is done or its failure is in the report, and the report names the same next step.
 
 ## 7. Report
 
