@@ -211,11 +211,11 @@ prs:
 File missing → create it with only `prs`. File present → add the URL to the list unless it is
 already there, and keep every other key (such as `status` and `next_step`) and comment. A PR that
 was only printed (no `gh`/`glab`): ask for its URL once the user opens it by hand. Accept it only
-when it has `/pull/<n>` or `/merge_requests/<n>` and the host and repo path of `git remote
-get-url origin`, compared without `.git`, user, or port (so SSH `git@host:o/r.git`,
-`ssh://git@host:port/o/r.git`, and GitLab subgroups `g/sub/r` match); else ask again. Record an
-accepted URL as an opened PR, in the Delivery line, `prs`, and the `mix-overview` call below; no
-URL, or no git, writes nothing there.
+when it has `/pull/<n>` or `/merge_requests/<n>` and the host and repo path of `git remote get-url
+origin`, compared without `.git`, user, or port, the host case-insensitively (so SSH
+`git@host:o/r.git`, `ssh://git@host:port/o/r.git`, and GitLab subgroups `g/sub/r` match); else ask
+again. Record an accepted URL as an opened PR, in the Delivery line, `prs`, and the `mix-overview`
+call below; no URL, or no git, writes nothing there.
 
 When the work belongs to a feature folder with a `plan.md`, for each PR opened, in every strategy,
 call the Skill tool with `mix-overview` `status <feature> pr=<n> state=em-revisao url=<url>`; `<n>`

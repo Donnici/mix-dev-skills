@@ -63,14 +63,14 @@ With `per-pr`, the current PR is the first PR section in merge order with open t
 `overview.md` reads mesclado → stop and ask, proposing to move those tasks to a new PR section;
 the row stays mesclado. Before its first task, check the previous PR (PR 1 has none and starts
 at once): its Delivery line records no PR → ask for the URL of the PR the user opened by hand,
-accepted only with `/pull/<n>` or `/merge_requests/<n>` and the host and repo path of `git
-remote get-url origin`, compared without `.git`, user, or port (so SSH `git@host:o/r.git`,
-`ssh://git@host:port/o/r.git`, and GitLab subgroups `g/sub/r` match; else ask again), and
-record it: that Delivery line, `prs` in `state.yml` (not added twice), and `mix-overview` `status
-<feature> pr=<previous> state=em-revisao url=<url>`; no URL → stop and name `/mix-pr`. A PR
-recorded → unless its row in `overview.md` reads mesclado, ask whether the user reviewed it and
-start only on a yes (no merge is needed). Then create the branch through `mix-pr` `branch`,
-which picks the base.
+accepted only with `/pull/<n>` or `/merge_requests/<n>` and the host and repo path of `git remote
+get-url origin`, compared without `.git`, user, or port, the host case-insensitively (so SSH
+`git@host:o/r.git`, `ssh://git@host:port/o/r.git`, and GitLab subgroups `g/sub/r` match; else ask
+again), and record it: that Delivery line, `prs` in `state.yml` (not added twice), and
+`mix-overview` `status <feature> pr=<previous> state=em-revisao url=<url>`; no URL → stop and name
+`/mix-pr`. A PR recorded → unless its row in `overview.md` reads mesclado, ask whether the user
+reviewed it and start only on a yes (no merge is needed). Then create the branch through `mix-pr`
+`branch`, which picks the base.
 
 When a delivery unit starts (a story, a PR section, or the first task with `single`) in a feature
 with a `plan.md`, call the Skill tool with `mix-overview` `status <feature> pr=<n>
