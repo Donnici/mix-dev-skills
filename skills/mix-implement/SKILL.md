@@ -59,17 +59,18 @@ to the story's branch in each repo before its first task there, creating it thro
 `branch` (from the base branch, the feature branch when stacked, or the blocking story's branch).
 Never switch branches over uncommitted work: stop and ask.
 
-With `per-pr`, the current PR is the first PR section in merge order with open tasks. Before its
-first task, check the previous PR (PR 1 has none and starts at once): its Delivery line records
-no PR → stop and name `/mix-pr`; it records one → unless its row in `overview.md` reads
-mesclado, ask whether the user reviewed it and start only on a yes (no merge is needed). Then
-create the branch through `mix-pr` `branch`, which picks the base.
+With `per-pr`, the current PR is the first PR section in merge order with open tasks. Its row in
+`overview.md` reads mesclado → stop and ask, proposing to move those tasks to a new PR section;
+the row stays mesclado. Before its first task, check the previous PR (PR 1 has none and starts
+at once): its Delivery line records no PR → stop and name `/mix-pr`; it records one → unless its
+row in `overview.md` reads mesclado, ask whether the user reviewed it and start only on a yes (no
+merge is needed). Then create the branch through `mix-pr` `branch`, which picks the base.
 
 When a delivery unit starts (a story, a PR section, or the first task with `single`) in a feature
 with a `plan.md`, call the Skill tool with `mix-overview` `status <feature> pr=<n>
-state=<state>`; `<n>` is the PR section's number with `per-pr`, else `1`. `<state>` is
-`em-andamento`, or the row's state in argument form once it is past that (em revisão →
-`em-revisao`, `mesclado`), so the row never moves back. A failure there goes into the report and
+state=<state>`; `<n>` is the PR section's number with `per-pr`, else `1`. `<state>` comes from
+the row's state, so the row never moves back: pendente and em andamento → `em-andamento`, em
+revisão → `em-revisao`, mesclado → `mesclado`. A failure there goes into the report and
 leaves the work as it is.
 
 For **each task**:
