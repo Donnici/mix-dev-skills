@@ -209,14 +209,16 @@ prs:
 ```
 
 File missing → create it with only `prs`. File present → add the URL to the list and keep every
-other key (such as `status` and `next_step`) and comment. A PR that was only printed or planned
-(no git, no `gh`/`glab`) writes nothing there.
+other key (such as `status` and `next_step`) and comment. A PR that was only printed (no
+`gh`/`glab`): ask for its URL once the user opens it by hand, and record that URL as an opened
+PR, in the Delivery line, `prs`, and the `mix-overview` call below; no URL, or no git, writes
+nothing there.
 
 When the work belongs to a feature folder with a `plan.md`, for each PR opened, in every strategy,
 call the Skill tool with `mix-overview` `status <feature> pr=<n> state=em-revisao url=<url>`; `<n>`
 is the PR section's number with `per-pr`, else `1` for every PR. A failure there goes into the
-report and leaves the PR as it is. With `per-pr` and PR sections still without a PR, set `next_step:
-/mix-implement` in `state.yml`, keeping the other keys.
+report and leaves the PR as it is. With `per-pr`, set `next_step` in `state.yml`, keeping the
+other keys: `/mix-implement` while a PR section is still without a PR, else `none`.
 
 **Done when** every repo touched has its PR open, the Delivery line and `prs` list them, each
 `mix-overview` call is done or its failure is in the report, and the report shows each PR's link,

@@ -62,9 +62,12 @@ Never switch branches over uncommitted work: stop and ask.
 With `per-pr`, the current PR is the first PR section in merge order with open tasks. Its row in
 `overview.md` reads mesclado → stop and ask, proposing to move those tasks to a new PR section;
 the row stays mesclado. Before its first task, check the previous PR (PR 1 has none and starts
-at once): its Delivery line records no PR → stop and name `/mix-pr`; it records one → unless its
-row in `overview.md` reads mesclado, ask whether the user reviewed it and start only on a yes (no
-merge is needed). Then create the branch through `mix-pr` `branch`, which picks the base.
+at once): its Delivery line records no PR → ask for the URL of the PR the user opened by hand
+and record it as `mix-pr` records an opened PR (that Delivery line, `prs` in `state.yml`, and
+`mix-overview` `status <feature> pr=<previous> state=em-revisao url=<url>`); no URL → stop and
+name `/mix-pr`. A PR recorded → unless its row in `overview.md` reads mesclado, ask whether the
+user reviewed it and start only on a yes (no merge is needed). Then create the branch through
+`mix-pr` `branch`, which picks the base.
 
 When a delivery unit starts (a story, a PR section, or the first task with `single`) in a feature
 with a `plan.md`, call the Skill tool with `mix-overview` `status <feature> pr=<n>

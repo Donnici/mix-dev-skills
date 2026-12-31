@@ -17,7 +17,7 @@ written; nothing inside one reaches overview.md.
 
 ## Riscos e pontos de atenção
 
-- [Risk, or the cost of a trade-off, and its mitigation when the plan names one] ([source])
+- [Risk, and its mitigation when the plan names one] ([source])
 
 ## Pontos fortes
 
@@ -25,7 +25,7 @@ written; nothing inside one reaches overview.md.
 
 ## Pontos fracos
 
-- [A violation the plan accepts, and why] ([source])
+- [A violation the plan accepts, or the cost of a trade-off, and why] ([source])
 
 ## Alternativas consideradas
 
