@@ -87,7 +87,9 @@ several) and the paths to the constitution, architecture docs, glossary, ADRs, a
   configs (anything a tool already enforces is skipped).
 - **Spec**: the feature folder whose spec **Delivery** line, or the Delivery line of a PR section
   in its `tasks.md`, names this branch or ticket, issue links in the PR body or commits, or a path
-  the user gave; plus `sources.json` in report mode. Several features match → ask which.
+  the user gave; plus `sources.json` in report mode. Several features match → ask which; no
+  answer, or `--report`, → treat it as no feature found (Spec empty, size finding at most
+  `medium`) and say so in the report.
   For a story PR, scope the axis to that story's requirements and scenarios. None found → ask;
   if there is none, adherence is empty and the report says so.
 - **Architecture**: the architecture doc, ADRs in the touched area, and the constitution's
