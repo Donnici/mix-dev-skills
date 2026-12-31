@@ -93,7 +93,14 @@ Pushing is `mix-pr`'s: when the user asked to push or update the PRs, call the S
 Merge order across repos: provider before consumer (the system architecture doc's order of
 change), blockers named in step 2's **inherited** findings first, stacked PRs bottom-up.
 
-**Done when** the report gives a merge order covering every open PR.
+**Overview**: for each PR in a spec's `state.yml` `prs` that `gh pr view <url> --json state`
+reports `MERGED`, when the feature folder has `plan.md`, call the Skill tool with `mix-overview`
+`status <feature> pr=<n> state=mesclado url=<url>`, `<n>` being the `tasks.md` PR section whose
+Delivery line names that PR (`1` without `per-pr`); skip rows `overview.md` already shows as
+mesclado. A `mix-overview` failure goes into the report and blocks nothing.
+
+**Done when** the report gives a merge order covering every open PR, and each merged PR's
+overview row says mesclado or its failure is in the report.
 
 ## 7. Report
 
@@ -105,6 +112,7 @@ change), blockers named in step 2's **inherited** findings first, stacked PRs bo
 
 **Merge order**: 1. <repo#n> → 2. … (why)
 **Replies**: <n posted · n awaiting approval>
+**Overview**: <feature PR n → mesclado, or the failure> | none
 **Next step**: <`/mix-pr`, a PR to land first, or "ready to merge">
 ```
 
