@@ -60,14 +60,17 @@ to the story's branch in each repo before its first task there, creating it thro
 Never switch branches over uncommitted work: stop and ask.
 
 With `per-pr`, the current PR is the first PR section in merge order with open tasks. Before its
-first task, check the previous PR: its Delivery line records no PR → stop and name `/mix-pr`;
-its row in `overview.md` reads em revisão → ask whether the user reviewed it and start only on a
-yes (no merge is needed). Then create the branch through `mix-pr` `branch`, which picks the base.
+first task, check the previous PR (PR 1 has none and starts at once): its Delivery line records
+no PR → stop and name `/mix-pr`; it records one → unless its row in `overview.md` reads
+mesclado, ask whether the user reviewed it and start only on a yes (no merge is needed). Then
+create the branch through `mix-pr` `branch`, which picks the base.
 
 When a delivery unit starts (a story, a PR section, or the first task with `single`) in a feature
 with a `plan.md`, call the Skill tool with `mix-overview` `status <feature> pr=<n>
-state=em-andamento`; `<n>` is the PR section's number with `per-pr`, else `1`. A failure there
-goes into the report and leaves the work as it is.
+state=<state>`; `<n>` is the PR section's number with `per-pr`, else `1`. `<state>` is
+`em-andamento`, or the row's state in argument form once it is past that (em revisão →
+`em-revisao`, `mesclado`), so the row never moves back. A failure there goes into the report and
+leaves the work as it is.
 
 For **each task**:
 
@@ -132,9 +135,10 @@ it touched:
    reason. Re-run the gates.
 6. **Measure** (`per-pr` only): call the Skill tool with `mix-pr` `size` for the PR's repo against
    the base its branch was cut from. Over `max_lines` or `max_files` → stop and propose a split
-   (which tasks move to a new PR section); go on only on an explicit yes. Then call
-   `mix-overview` `status <feature> pr=<n> state=em-andamento size=<files>/<lines>`, adding
-   `note="ok: <reason>"` for a yes when the overview **Notas** have no `PR <n>: ok:` yet.
+   (which tasks move to a new PR section); go on only on an explicit yes. Then call the Skill
+   tool with `mix-overview` `status <feature> pr=<n> state=<state> size=<files>/<lines>`
+   (`<state>` as in section 2), adding `note="ok: <reason>"` for a yes when the overview
+   **Notas** have no `PR <n>: ok:` yet.
 7. **Offer a local commit** (git only): show, per repo, the files and the commit message from the
    `mix-pr` naming rules, and ask. When the spec lives in that repo, write `state.yml` first
    (section 4) and include it. Commit only on an explicit yes. Then continue to the next story,
