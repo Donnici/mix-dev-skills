@@ -47,15 +47,20 @@ overlaps. When a repo has a code graph (the `mix-graph` skill), add its briefing
 
 Settle how this feature ships, from the config's `git` and `tracker` blocks:
 
-- **Strategy**: confirm the configured one (`single`, `per-story`, `per-story-stacked`) or take the
-  user's override. If the user said "use this code for the branch", that is `single` with that
-  branch.
+- **Strategy**: confirm the configured one (`single`, `per-story`, `per-story-stacked`, `per-pr`)
+  or take the user's override. If the user said "use this code for the branch", that is `single`
+  with that branch.
+- **Sliced delivery**: skip this when `git.pr_size.ask` is `never` or the strategy is already
+  `per-pr` (configured, or said by the user). Otherwise ask whether to ship the feature as
+  size-bounded PRs (`per-pr`). Recommend `per-pr` when the feature touches more than one repo or
+  the exploration points to more than two stories, else the strategy configured for the project.
+  Yes → `per-pr`; no → the strategy confirmed above.
 - **Tickets**: when the branch or PR patterns use `[ticket]`, or a tracker is configured, ask for
   the feature ticket and any story tickets the user already has. Stories without tickets are
   marked "to create"; `/mix-tasks` creates or collects them once stories are final.
 - **Branch**: with git enabled and a strategy that has a feature branch (`single`,
-  `per-story-stacked`), call the Skill tool with `mix-pr` to create it now. For `per-story`,
-  story branches come later, in `/mix-implement`. Without git, skip.
+  `per-story-stacked`), call the Skill tool with `mix-pr` to create it now. For `per-story` and
+  `per-pr`, story and PR branches come later, in `/mix-implement`. Without git, skip.
 
 Record all of it in the spec's **Delivery** line.
 

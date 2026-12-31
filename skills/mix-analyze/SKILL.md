@@ -24,7 +24,7 @@ Internally, without echoing the artifacts:
 
 - **Requirements**: every `FR-###`, buildable `SC-###` (skip post-launch business KPIs), and
   acceptance scenario (`US1/AC2`).
-- **Tasks**: ID, phase, story, files, exemplar, blockers.
+- **Tasks**: ID, phase (or PR with `per-pr`), story, files, exemplar, blockers.
 - **Rules**: every MUST/SHOULD in the constitution.
 - **Design**: modules, files, seams, and decisions from the plan.
 
@@ -48,6 +48,12 @@ Report the highest-signal findings, 50 at most (summarise the overflow).
   absent from the spec or vice versa; conflicting decisions; task order contradicting blockers.
 - **Duplication**: near-duplicate requirements or tasks.
 - **Scope**: tasks or plan elements the spec does not ask for.
+- **PR slicing** (only when the spec's Delivery strategy is `per-pr`), HIGH: a task in no PR or
+  in more than one; a PR spanning more than one repo or with no estimate; a dependency cycle
+  between PRs; a PR depending on a later one in merge order; an estimate above the ceiling lines
+  or the file limit (the `mix-pr` `size` limits) with no ok. MEDIUM: an estimate above the target
+  lines with no ok. The ok is the `· ok: <reason>` in the PR's **Estimate** in `tasks.md`; a PR
+  with one gets no size finding.
 
 Severity: **CRITICAL** = constitution MUST violation, or a P1 requirement with no coverage;
 **HIGH** = conflicting or untestable requirement, missing reuse that duplicates existing code;

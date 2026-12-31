@@ -96,9 +96,14 @@ next_step: /mix-tasks
 When the file exists, change only these two values and keep every other key (such as `prs`)
 and comment.
 
-**Done when** `state.yml` holds these values and the report names the same next step.
+Then call the Skill tool with `mix-overview` `create <feature>`, so the feature's `overview.md`
+starts from this plan. A failure there goes into the report and leaves `plan.md` as it is.
+
+**Done when** `state.yml` holds these values, the `mix-overview` call is done or its failure is
+in the report, and the report names the same next step.
 
 ## 8. Report
 
 Plan path, repos affected, contracts defined, reuse highlights (what is being reused instead of written), new dependencies (if any),
-constitution status, agreed seams, ADRs created, and the next step: `/mix-tasks`.
+constitution status, agreed seams, ADRs created, the `overview.md` path, and the next step:
+`/mix-tasks`.

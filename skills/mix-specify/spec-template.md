@@ -4,7 +4,8 @@
 
 **Input**: "[original user description]"
 
-**Delivery**: strategy [single | per-story | per-story-stacked] · branch `[feature branch or "none"]`
+**Delivery**: strategy [single | per-story | per-story-stacked | per-pr]
+· branch `[feature branch or "none"]`
 · tickets: feature [KEY-1 or "none"]; US1 [KEY-2 | "to create"]; US2 [...]
 
 ## Problem Statement
